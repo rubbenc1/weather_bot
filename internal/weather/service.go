@@ -17,15 +17,19 @@ func NewService(apiKey string) *Service {
 	}
 }
 
-type weatherResponse struct {
-	Main struct {
-		Temp      float64 `json:"temp"`
-		FeelsLike float64 `json:"feels_like"`
-	} `json:"main"`
-	Weather []struct {
-		Description string `json:"description"`
-	} `json:"weather"`
-	Name string `json:"name"`
+type MainWeather struct {
+    Temp      float64 `json:"temp"`
+    FeelsLike float64 `json:"feels_like"`
+}
+
+type WeatherCondition struct {
+    Description string `json:"description"`
+}
+
+type WeatherResponse struct {
+    Main    MainWeather        `json:"main"`
+    Weather []WeatherCondition `json:"weather"`
+    Name    string             `json:"name"`
 }
 
 
@@ -44,7 +48,7 @@ func (s *Service) GetWeatherByCoords(lat, lon float64) (string, error) {
         return "", fmt.Errorf("API error: %d", resp.StatusCode)
     }
 
-    var data weatherResponse
+    var data WeatherResponse
     if err := json.NewDecoder(resp.Body).Decode(&data); err != nil {
         log.Printf("Ошибка парсинга JSON: %v", err)
         return "", err
